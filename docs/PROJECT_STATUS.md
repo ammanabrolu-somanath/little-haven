@@ -1,43 +1,42 @@
 # Project Status — Little Haven
 
 **Last updated:** 2026-12-14
-**Stage:** Project initialization (scaffolding only)
+**Stage:** Phase 1 complete — player movement, camera and Greenfield Farm
 **Engine:** Godot 4.5 stable (official build `876b29033`)
 
 ## Status
 
-Initialization complete. The project opens and runs in headless mode with no errors or warnings.
-No gameplay, input handling, or content has been implemented yet.
+Phase 1 is implemented and passing its automated checks:
+
+- Playable top-down player with continuous 360° WASD movement.
+- Reusable smooth follow camera with world bounds.
+- Greenfield Farm starting map with grass, dirt paths, pond, trees, rocks,
+  bushes, flowers and a farmhouse placeholder.
+- Headless test suite: **62/62 checks passing** (see `tests/test_phase1.gd`).
+
+No gameplay systems from Phase 2+ (inventory, farming, economy, NPCs, etc.)
+have been started.
 
 ## Engine & binary
 
 - Binary: `C:\Users\ADMIN\Desktop\Dushyanth_ Folder\Dushyanth_Stored_files\Engine\Godot_v4.5-stable_win64.exe`
-- The binary is **not** on the system PATH and PATH was deliberately left unchanged.
-- Invoke it by full path, e.g.:
+- Not on the system PATH (PATH intentionally unchanged).
+- Run the game:
 
   ```powershell
-  & "C:\Users\ADMIN\Desktop\Dushyanth_ Folder\Dushyanth_Stored_files\Engine\Godot_v4.5-stable_win64.exe" --path "C:\Users\ADMIN\Desktop\little haven" --editor
+  & "C:\Users\ADMIN\Desktop\Dushyanth_ Folder\Dushyanth_Stored_files\Engine\Godot_v4.5-stable_win64.exe" --path "C:\Users\ADMIN\Desktop\little haven"
   ```
 
 ## Project configuration (`project.godot`)
 
 | Setting | Value |
 | --- | --- |
-| Project name | `Little Haven` |
-| Main scene | `res://scenes/main.tscn` |
-| Config version | 5 (Godot 4.x) |
-| Renderer | `gl_compatibility` (Compatibility) |
-| Viewport resolution | 1280 × 720 |
-| Window size override | 1280 × 720 |
-| Stretch mode | `canvas_items` |
-| Stretch aspect | `keep` |
-| Stretch scale mode | `integer` |
-| Default canvas texture filter | `0` (Nearest) — pixel art |
-| Nearest mipmap filter | disabled |
-| Anisotropic filtering | disabled (level 0) |
-| 2D transform snapping | enabled (pixel) |
-| 2D vertex snapping | enabled (pixel) |
-| Clear color | `Color(0.078, 0.090, 0.122, 1)` |
+| Renderer | `gl_compatibility` |
+| Viewport | 1280 × 720 |
+| Stretch | `canvas_items`, integer scale, keep aspect |
+| Texture filtering | Nearest (pixel art) |
+| 2D snapping | Transforms + vertices |
+| Input actions | `move_up/down/left/right` = WASD + arrow keys |
 
 ## Folder structure
 
@@ -47,68 +46,61 @@ little haven/
 ├── icon.svg
 ├── assets/
 │   ├── art/
-│   │   ├── characters/
-│   │   ├── environment/
-│   │   └── ui/
-│   ├── audio/
-│   │   ├── music/
-│   │   └── sfx/
-│   └── fonts/
+│   │   ├── characters/player/     # placeholder sprite sheet + SpriteFrames
+│   │   ├── environment/           # trees, rocks, plants, house, shadow
+│   │   ├── ui/
+│   │   ├── audio/ (music, sfx)
+│   │   └── fonts/
+│   └── tilesets/                  # 16px Greenfield tileset + TileSet resource
 ├── data/
-├── docs/
-│   └── PROJECT_STATUS.md
+├── docs/                          # PROJECT_STATUS.md, PHASE_1_REPORT.md
 ├── scenes/
-│   └── main.tscn
+│   ├── main.tscn                  # entry scene, instances Greenfield Farm
+│   ├── world/greenfield_farm.tscn # generated map + props + player + camera
+│   ├── player/player.tscn
+│   ├── camera/game_camera.tscn
+│   └── environment/               # reusable tree/rock/bush/flower/house scenes
 ├── scripts/
-├── ui/
-└── .godot/            # generated cache (safe to delete / ignore)
+│   ├── player/player.gd
+│   └── camera/game_camera.gd
+├── tests/test_phase1.gd
+├── tools/
+│   ├── generate_placeholder_art.py
+│   ├── build_greenfield.gd        # rebuilds tileset + world scene
+│   └── capture_preview.gd         # renders QC screenshots
+└── .godot/                        # generated cache (git-ignored)
 ```
 
-Empty directories contain `.gitkeep` placeholders so the structure survives version control.
+## Map at a glance
 
-## Main scene (`scenes/main.tscn`)
+- 48 × 32 tiles of 16 px (768 × 512 world pixels).
+- Spawn: `(400, 352)` on the north/south dirt path, in front of the farmhouse.
+- Farmhouse at `(296, 320)` with solid footprint collision.
+- Pond in the upper-right; animated water with solid collision.
+- 62 trees, 9 large rocks, 7 bushes placed with collision; flowers, small rocks
+  and pebbles are decorative and walkable.
+- World boundary walls + camera limits keep the player inside the map.
 
-Minimal placeholder scene, no scripts and no gameplay:
-
-- `Main` (`Node2D`) — scene root
-  - `Background` (`ColorRect`) — 1280 × 720, uses the project clear color, ignores mouse
-  - `Title` (`Label`) — centered text "Little Haven", 48 px
-
-## Validation
-
-Commands run headless (Compatibility renderer falls back to the dummy driver, which is expected):
+## Commands
 
 ```powershell
-# 1. Import resources (SVG icon, etc.)
-& $godot --headless --path "<project>" --import        # exit 0
+$godot = "C:\Users\ADMIN\Desktop\Dushyanth_ Folder\Dushyanth_Stored_files\Engine\Godot_v4.5-stable_win64.exe"
+$project = "C:\Users\ADMIN\Desktop\little haven"
 
-# 2. Run the main scene for 10 frames
-& $godot --headless --path "<project>" --quit-after 10 # exit 0
+# Play
+& $godot --path $project
 
-# 3. Verbose run to confirm scene loading
-& $godot --headless --path "<project>" --verbose --quit-after 5  # exit 0
+# Automated tests (non-zero exit on failure)
+& $godot --headless --path $project --script res://tests/test_phase1.gd
+
+# Re-import assets after changing PNGs
+& $godot --headless --path $project --import
+
+# Rebuild Greenfield Farm (overwrites the world scene + tileset)
+& $godot --headless --path $project --script res://tools/build_greenfield.gd
 ```
 
-Results:
+## Next steps
 
-- Both runs exit with code `0`.
-- Stdout contains only the engine banner; stderr is empty.
-- Verbose log confirms `Loading resource: res://scenes/main.tscn`.
-- `icon.svg` imported successfully into `.godot/imported/`.
-- No `ERROR`, `SCRIPT ERROR`, or parse errors reported.
-- All project settings were re-read from the engine and match the table above.
-
-## Not implemented yet (intentionally)
-
-- Gameplay loop, player character, world, UI screens.
-- Input map actions.
-- Audio buses.
-- Export presets.
-- Autoloads / singletons.
-
-## Suggested next steps
-
-1. Add input actions (movement, interact, pause).
-2. Create the first gameplay scene and a `Player` / `World` split under `scenes/` and `scripts/`.
-3. Define art specs (base tile size, e.g. 16 px, integer scaling) in `docs/`.
-4. Add an audio bus layout and a settings/pause UI in `ui/`.
+Phase 2 has not been started. Candidates: farming plots, inventory, UI/HUD,
+audio, and expanding the map beyond the starting farm.
