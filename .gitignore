@@ -1,0 +1,7 @@
+.godot/
+.vscode/
+exported/
+*.exe
+*.pck
+.DS_Store
+Thumbs.db
