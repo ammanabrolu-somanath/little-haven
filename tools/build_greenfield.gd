@@ -26,8 +26,14 @@ const TREE_OAK_SCENE := "res://scenes/environment/tree_oak.tscn"
 const TREE_PINE_SCENE := "res://scenes/environment/tree_pine.tscn"
 const ROCK_LARGE_SCENE := "res://scenes/environment/rock_large.tscn"
 const ROCK_SMALL_SCENE := "res://scenes/environment/rock_small.tscn"
-const BUSH_SCENE := "res://scenes/environment/bush.tscn"
+const BERRY_BUSH_SCENE := "res://scenes/environment/berry_bush.tscn"
+const MUSHROOM_PATCH_SCENE := "res://scenes/environment/mushroom_patch.tscn"
 const FLOWERS_SCENE := "res://scenes/environment/flowers.tscn"
+
+const INVENTORY_SCRIPT := "res://scripts/inventory/inventory.gd"
+const INTERACTION_SCRIPT := "res://scripts/interaction/interaction_controller.gd"
+const HUD_SCENE := "res://scenes/ui/hud.tscn"
+const INVENTORY_UI_SCENE := "res://scenes/ui/inventory_ui.tscn"
 
 const HOUSE_POSITION := Vector2(296, 320)
 const WATER_ATLAS_COORD := Vector2i(0, 2)
@@ -83,6 +89,13 @@ const PEBBLE_SPOTS := [
 	Vector2(88, 128), Vector2(216, 128), Vector2(488, 128), Vector2(616, 144),
 	Vector2(744, 208), Vector2(144, 288), Vector2(304, 304), Vector2(664, 304),
 	Vector2(432, 400), Vector2(560, 400), Vector2(48, 432), Vector2(736, 464),
+]
+
+# Phase 2 additions. Fixed spots (no RNG) so the Phase 1 prop sequence is
+# untouched and the world stays deterministic.
+const MUSHROOM_SPOTS := [
+	Vector2(184, 112), Vector2(312, 144), Vector2(504, 48), Vector2(600, 240),
+	Vector2(88, 320), Vector2(632, 432), Vector2(216, 464), Vector2(472, 448),
 ]
 
 var _kinds := PackedInt32Array()
@@ -234,6 +247,28 @@ func _create_world(tileset: TileSet) -> Node2D:
 	camera.set("target", player)
 	camera.set("world_bounds", Rect2(Vector2.ZERO, WORLD_SIZE))
 
+	var inventory: Node = load(INVENTORY_SCRIPT).new()
+	inventory.name = "Inventory"
+	world.add_child(inventory)
+
+	var controller: Node = load(INTERACTION_SCRIPT).new()
+	controller.name = "InteractionController"
+	controller.set("player", player)
+	controller.set("inventory", inventory)
+	controller.set("search_root", entities)
+	world.add_child(controller)
+
+	var inventory_ui: Node = load(INVENTORY_UI_SCENE).instantiate()
+	inventory_ui.name = "InventoryUI"
+	inventory_ui.set("inventory", inventory)
+	world.add_child(inventory_ui)
+	controller.set("inventory_ui", inventory_ui)
+
+	var hud: Node = load(HUD_SCENE).instantiate()
+	hud.name = "HUD"
+	hud.set("interaction_controller", controller)
+	world.add_child(hud)
+
 	_place_edges(entities)
 	_place_props(entities, ground_decor)
 
@@ -242,6 +277,10 @@ func _create_world(tileset: TileSet) -> Node2D:
 	entities.owner = world
 	bounds.owner = world
 	camera.owner = world
+	inventory.owner = world
+	controller.owner = world
+	inventory_ui.owner = world
+	hud.owner = world
 	for node in bounds.get_children():
 		node.owner = world
 	for node in ground_decor.get_children():
@@ -304,11 +343,13 @@ func _place_props(entities: Node2D, ground_decor: Node2D) -> void:
 	for spot in ROCK_SPOTS:
 		_try_place(entities, ROCK_LARGE_SCENE, spot, "RockLarge")
 	for spot in BUSH_SPOTS:
-		_try_place(entities, BUSH_SCENE, spot, "Bush")
+		_try_place(entities, BERRY_BUSH_SCENE, spot, "Bush")
 	for spot in FLOWER_SPOTS:
 		_try_place(ground_decor, FLOWERS_SCENE, spot, "Flowers")
 	for spot in PEBBLE_SPOTS:
 		_try_place(ground_decor, ROCK_SMALL_SCENE, spot, "Pebble")
+	for spot in MUSHROOM_SPOTS:
+		_try_place(entities, MUSHROOM_PATCH_SCENE, spot, "Mushroom")
 
 
 func _tree_scene() -> String:

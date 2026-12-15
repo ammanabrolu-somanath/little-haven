@@ -69,6 +69,14 @@ FLOWER_WHITE = (242, 240, 214)
 FLOWER_PINK = (233, 150, 160)
 FLOWER_YELLOW = (242, 208, 107)
 
+BERRY = (196, 62, 78)
+BERRY_L = (232, 108, 112)
+
+MUSHROOM_CAP = (198, 82, 74)
+MUSHROOM_CAP_L = (232, 128, 104)
+MUSHROOM_STEM = (232, 220, 190)
+MUSHROOM_D = (150, 56, 54)
+
 
 def out_path(rel: str) -> str:
     return os.path.join(ASSETS, rel.replace("/", os.sep))
@@ -473,6 +481,89 @@ def bush() -> Image.Image:
     return img
 
 
+def berry_bush() -> Image.Image:
+    """The Phase 1 bush silhouette with a few berries added."""
+    img = bush()
+    for x, y in ((4, 6), (12, 5), (7, 9), (15, 8), (9, 4)):
+        img.putpixel((x, y), BERRY)
+        img.putpixel((x, y - 1), BERRY_L)
+    return img
+
+
+def mushroom_patch() -> Image.Image:
+    img = Image.new("RGBA", (18, 12), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    # Grass tufts around the patch.
+    for x, y in ((1, 10), (2, 10), (15, 10), (16, 10)):
+        d.point((x, y), fill=LEAF_D)
+
+    # Stems.
+    d.rectangle([4, 6, 6, 11], fill=MUSHROOM_STEM)
+    d.rectangle([11, 7, 13, 11], fill=MUSHROOM_STEM)
+    d.point((4, 11), fill=(206, 192, 160))
+    d.point((11, 11), fill=(206, 192, 160))
+
+    # Caps.
+    d.ellipse([1, 3, 9, 9], fill=MUSHROOM_CAP)
+    d.ellipse([2, 4, 8, 8], fill=MUSHROOM_CAP_L)
+    d.ellipse([8, 4, 16, 10], fill=MUSHROOM_CAP)
+    d.ellipse([9, 5, 15, 9], fill=MUSHROOM_CAP_L)
+    d.line([1, 8, 9, 8], fill=MUSHROOM_D)
+    d.line([8, 9, 16, 9], fill=MUSHROOM_D)
+
+    # White spots.
+    for x, y in ((4, 5), (6, 6), (11, 6), (13, 7)):
+        d.point((x, y), fill=FLOWER_WHITE)
+    return img
+
+
+def icon_wood() -> Image.Image:
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([2, 5, 12, 10], fill=TRUNK)
+    d.rectangle([2, 5, 12, 6], fill=TRUNK_L)
+    d.rectangle([2, 9, 12, 10], fill=TRUNK_D)
+    d.ellipse([10, 3, 15, 11], fill=TRUNK_L)
+    d.ellipse([11, 4, 14, 10], fill=TRUNK)
+    d.ellipse([12, 6, 13, 9], fill=TRUNK_D)
+    return img
+
+
+def icon_stone() -> Image.Image:
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.polygon([(2, 13), (1, 8), (5, 3), (11, 2), (14, 6), (15, 12), (11, 14), (5, 14)], fill=STONE_D)
+    d.polygon([(3, 12), (3, 9), (6, 5), (11, 4), (13, 7), (13, 12), (10, 13), (6, 13)], fill=STONE)
+    d.polygon([(6, 6), (10, 4), (12, 7), (9, 9), (6, 8)], fill=STONE_L)
+    d.point((5, 11), fill=STONE_L)
+    return img
+
+
+def icon_berries() -> Image.Image:
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([2, 2, 7, 6], fill=LEAF)
+    d.ellipse([9, 2, 14, 6], fill=LEAF_L)
+    for cx, cy in ((5, 9), (9, 10), (12, 8), (7, 12)):
+        d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=BERRY)
+        d.point((cx - 1, cy - 1), fill=BERRY_L)
+    return img
+
+
+def icon_mushrooms() -> Image.Image:
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([6, 8, 9, 14], fill=MUSHROOM_STEM)
+    d.ellipse([2, 3, 13, 10], fill=MUSHROOM_CAP)
+    d.ellipse([3, 4, 12, 9], fill=MUSHROOM_CAP_L)
+    for x, y in ((5, 5), (8, 6), (10, 4)):
+        d.point((x, y), fill=FLOWER_WHITE)
+    d.line([2, 9, 13, 9], fill=MUSHROOM_D)
+    return img
+
+
+
 def flowers() -> Image.Image:
     img = Image.new("RGBA", (16, 12), (0, 0, 0, 0))
     stems = [(3, 4, 10), (8, 5, 11), (12, 3, 10)]
@@ -564,9 +655,18 @@ def build_environment() -> None:
     save(rock_large(), "art/environment/rocks/rock_large.png")
     save(rock_small(), "art/environment/rocks/rock_small.png")
     save(bush(), "art/environment/plants/bush.png")
+    save(berry_bush(), "art/environment/plants/berry_bush.png")
+    save(mushroom_patch(), "art/environment/plants/mushroom_patch.png")
     save(flowers(), "art/environment/plants/flowers.png")
     save(farmhouse(), "art/environment/buildings/farmhouse.png")
     save(shadow(), "art/environment/misc/shadow.png")
+
+
+def build_ui() -> None:
+    save(icon_wood(), "art/ui/icons/icon_wood.png")
+    save(icon_stone(), "art/ui/icons/icon_stone.png")
+    save(icon_berries(), "art/ui/icons/icon_berries.png")
+    save(icon_mushrooms(), "art/ui/icons/icon_mushrooms.png")
 
 
 def main() -> None:
@@ -576,6 +676,7 @@ def main() -> None:
     build_tileset()
     build_player()
     build_environment()
+    build_ui()
     print("placeholder art generated")
 
 

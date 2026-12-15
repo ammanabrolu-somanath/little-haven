@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/environment/plants/mushroom_patch.png" id="1_texture"]
+[ext_resource type="Script" path="res://scripts/resources/resource_node.gd" id="2_resource"]
+
+[node name="MushroomPatch" type="Node2D"]
+script = ExtResource("2_resource")
+item_id = &"mushrooms"
+initial_quantity = 2
+interaction_range = 18.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -5)
+texture = ExtResource("1_texture")

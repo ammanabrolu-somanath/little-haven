@@ -1,11 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/environment/trees/tree_oak.png" id="1_texture"]
+[ext_resource type="Script" path="res://scripts/resources/resource_node.gd" id="2_resource"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trunk"]
 size = Vector2(12, 8)
 
 [node name="TreeOak" type="Node2D"]
+script = ExtResource("2_resource")
+item_id = &"wood"
+initial_quantity = 3
+interaction_range = 26.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(0, -32)
